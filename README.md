@@ -37,6 +37,26 @@ flowchart LR
 ```
 
 Gate runs **offline** (no Gemini / GPU / Qdrant required). Optional live stack: FastAPI + Qdrant + bge-small + Gemini for citations.
+
+### Qdrant image upgrades
+
+For a fresh Compose deployment, set `QDRANT_IMAGE_TAG=v1.20.2` in the project's
+`.env` before starting the services. Compose defaults to `v1.12.5` for existing
+installations that have not migrated their `qdrant_data` volume.
+
+For an existing volume, stop writers and back up the volume while Qdrant is
+stopped. Follow the [Qdrant upgrade guidance](https://qdrant.tech/documentation/upgrades/)
+and advance one minor version at a time. From `v1.12.5`, use this sequence:
+
+```text
+v1.13.6 → v1.14.1 → v1.15.5 → v1.16.3 → v1.17.1 → v1.18.3 → v1.19.2 → v1.20.2
+```
+
+At each step, set `QDRANT_IMAGE_TAG` to the next version and run
+`docker compose up -d --no-deps qdrant`. Wait for Qdrant to become ready and
+check that the expected collections and sample records are still present before
+continuing. Restart the API after the final step. If a step fails, restore the
+backup to a fresh volume and start the image version used to take the backup.
 ---
 
 ## See it query a corpus

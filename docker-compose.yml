@@ -1,6 +1,6 @@
 services:
   qdrant:
-    image: qdrant/qdrant:v1.12.5
+    image: qdrant/qdrant:${QDRANT_IMAGE_TAG:-v1.12.5}
     ports:
       - "6333:6333"
       - "6334:6334"
